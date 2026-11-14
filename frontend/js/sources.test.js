@@ -28,6 +28,18 @@ const RULES = [
   ['external URL', new RegExp(word('https?', ':\\/\\/'))],
   // Heuristic: bracket access built by string concatenation, e.g. el['inner' + 'HTML'].
   ['computed bracket access', /\[\s*(["'`])[^"'`\]]*\1\s*\+|\+\s*(["'`])[^"'`\]]*\2\s*\]/],
+  // Heuristics added for SEC-F-094: other ways to build a sink name or to leave the page (the E2E XSS tests stay the real control).
+  ['computed bracket access with a template literal', /\[[^\]\n]*`/],
+  ['computed bracket access built by array join', /\[\s*\[[^\]]*\]\s*\.\s*join\s*\(/],
+  ['reflective access', new RegExp(`\\b${word('Ref', 'lect')}\\s*\\.`)],
+  ['window open', new RegExp(`\\b(window|self|globalThis|top|parent)\\s*\\.\\s*${word('op', 'en')}\\s*\\(`)],
+  ['location', new RegExp(`\\b${word('loca', 'tion')}\\b`)],
+  // US-014.8: nothing is taken from the window name, the referrer or messages, and nothing else is stored.
+  ['window name', new RegExp(`\\bwindow\\s*\\.\\s*${word('na', 'me')}\\b`)],
+  ['referrer', new RegExp(`\\b${word('refer', 'rer')}\\b`)],
+  ['post message', new RegExp(`\\b${word('post', 'Message')}\\b`)],
+  ['indexed database', new RegExp(`\\b${word('indexed', 'DB')}\\b`)],
+  ['cookie', new RegExp(`\\bdocument\\s*\\.\\s*${word('coo', 'kie')}\\b`)],
 ];
 const FETCH_RULE = new RegExp(`\\b${word('fet', 'ch')}\\s*\\(`);
 
@@ -80,6 +92,27 @@ test('checker flags bracket access built by concatenation (heuristic)', () => {
   assert.notDeepEqual(violations(`el['inner' + 'HTML'] = x`), []);
   assert.notDeepEqual(violations(`window['ev' + 'al']('x')`), []);
   assert.deepEqual(violations('const a = list[index + 1]'), []);
+});
+
+test('checker flags template literal and array join sink names (SEC-F-094)', () => {
+  assert.notDeepEqual(violations('el[`inner${"HTML"}`] = x'), []);
+  assert.notDeepEqual(violations(`el[['inner', 'HTML'].join('')] = x`), []);
+  assert.notDeepEqual(violations(`${word('Ref', 'lect')}.get(el, name)`), []);
+  assert.notDeepEqual(violations(`window.${word('op', 'en')}('x')`), []);
+  assert.deepEqual(violations('const a = `${list[0]} items`'), []);
+  assert.deepEqual(violations('const name = [first, last].join(" ")'), []);
+  assert.deepEqual(violations('item.querySelector(`input[value="${key}"]`)'), []);
+});
+
+test('checker flags address, window name, referrer, message, storage and cookie access (US-014.8)', () => {
+  const samples = [
+    `x = ${word('loca', 'tion')}.hash`, `x = window.${word('loca', 'tion')}.search`, `x = window.${word('na', 'me')}`,
+    `x = document.${word('refer', 'rer')}`, `window.${word('post', 'Message')}(1, '*')`,
+    `${word('indexed', 'DB')}.open('a')`, `x = document.${word('coo', 'kie')}`,
+  ];
+  for (const sample of samples) {
+    assert.notDeepEqual(violations(sample), [], sample);
+  }
 });
 
 test('network call is allowed only in api/http.js', () => {
