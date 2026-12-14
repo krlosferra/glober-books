@@ -616,7 +616,7 @@ Gate rows (P0): C-05 size bound, C-08, C-11 (c) assertions, US-013.1 to .6, US-0
 ### Task 44: Error matrix
 - Source: F3.2 | Layer: frontend | Tier: P0 | Estimate: 40 | Depends on: 39+40, 26, 28 | Security: increment | Branch: `test/task-44-error-matrix`
 - Description: Test every error code and the non-envelope cases with stubbed responses, the timeout and the live-region update count.
-- Production: none. Tests: `us-013-errors.spec.ts`.
+- Production: none. Tests: `us-013-errors.spec.ts`, `us-013-timeout-updates.spec.ts` (new, split by theme for the 300-line limit), `e2e/support/answers.ts` (new shared helper; also used by Task 45). File list aligned with the delivered files by the Liaison (documentation fix, handoff 217; criteria unchanged).
 - Acceptance criteria:
   1. Each Appendix A code shows the action and text of 5.9; not JSON, missing code and unknown code show the `INTERNAL_ERROR` text; no response shows the US-013.2 text and keeps input (US-013.1 to .3); a `VALIDATION_ERROR` with unusable `details` shows the `MALFORMED_REQUEST` text (CR-7).
   2. No raw `error` text, status, stack, URL or id is displayed except the book's own data (US-013.5).
@@ -627,7 +627,7 @@ Gate rows (P0): C-05 size bound, C-08, C-11 (c) assertions, US-013.1 to .6, US-0
 ### Task 45: Safe rendering
 - Source: F3.3 | Layer: frontend | Tier: P0 | Estimate: 40 | Depends on: 39+40, 27, 38 | Security: increment | Branch: `test/task-45-safe-rendering`
 - Description: Test that hostile and worst-case texts are inert everywhere, including every dialog, and that the page reads and stores nothing it should not.
-- Production: none. Tests: `us-014-safe-rendering.spec.ts`, `frontend/js/sources.test.js` (edit).
+- Production: none. Tests: `us-014-safe-rendering.spec.ts`, `us-014-page-inputs.spec.ts` (new, split by theme for the 300-line limit), `frontend/js/sources.test.js` (edit), `e2e/support/answers.ts` (shared helper created in Task 44). File list aligned with the delivered files by the Liaison (documentation fix, handoff 217; criteria unchanged).
 - Acceptance criteria:
   1. The hostile texts, a 500-code-point word and a title of base characters each followed by 8 combining marks are inert in the list, each dialog and each error path, with no content-security violation (US-014.6, SC-09).
   2. A string assignment to `innerHTML` throws under Trusted Types, in a context without CSP bypass (SC-38).
@@ -649,7 +649,7 @@ Gate rows (P0): C-05 size bound, C-08, C-11 (c) assertions, US-013.1 to .6, US-0
 ### Task 47: Keyboard and focus rules
 - Source: F3.6 | Layer: frontend | Tier: P0 | Estimate: 40 | Depends on: 39+40, 27, 38 | Security: increment | Branch: `test/task-47-keyboard-focus`
 - Description: Test keyboard-only operation, the focus return table and the testable reading of focus trapping for every dialog.
-- Production: none. Tests: edits to `us-011-add-book.spec.ts`, `us-012-status-rating.spec.ts`, `us-014-accessibility.spec.ts`.
+- Production: none. Tests: edits to `us-011-add-book.spec.ts`, `us-012-status-rating.spec.ts`, `us-014-accessibility.spec.ts`, and `us-012-keyboard.spec.ts` (new, split by theme for the 300-line limit). File list aligned with the delivered files by the Liaison (documentation fix, handoff 217; criteria unchanged).
 - Acceptance criteria:
   1. Every operation is completed with the keyboard alone and the add sequence of M-1 works (US-014.2, M-1).
   2. Focus lands where the stories say: Title after Cancel and after Add anyway success or failure (a `VALIDATION_ERROR` follows US-011.6), the "Your books" heading after delete, the opener after the confirmation dialogs (US-011.5, .8, US-012.5, CR-1).

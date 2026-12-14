@@ -1,3 +1,5 @@
+/* Colour tokens. frontend/css/tokens.test.js checks these pairs by the WCAG formula:
+   text pairs 4.5:1, control boundaries and the focus ring 3:1. Colours are written only here. */
 :root {
   --bg: #ffffff;
   --text: #1a1a1a;
@@ -7,6 +9,8 @@
   --primary-text: #ffffff;
   --focus: #b3470a;
   --entry-bg: #f4f6f8;
+  --error: #9b1c1c;
+  --backdrop: rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -128,13 +132,6 @@ ul[hidden], p[hidden] {
   font-weight: 700;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0s !important;
-    transition-duration: 0s !important;
-  }
-}
-
 .filter {
   display: flex;
   flex-wrap: wrap;
@@ -174,7 +171,7 @@ p.field-error[hidden] {
 
 .field-error {
   margin: 0;
-  color: #9b1c1c;
+  color: var(--error);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -184,7 +181,7 @@ p.field-error[hidden] {
 }
 
 [aria-invalid="true"] {
-  border-color: #9b1c1c;
+  border-color: var(--error);
 }
 
 dialog {
@@ -201,7 +198,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--backdrop);
 }
 
 dialog p {
@@ -237,7 +234,7 @@ dialog p {
 
 .entry-message:not(:empty) {
   margin-top: 0.5rem;
-  color: #9b1c1c;
+  color: var(--error);
   font-weight: 600;
 }
 
@@ -283,4 +280,13 @@ div[hidden] {
 .entry-clear-rating {
   max-width: 100%;
   overflow-wrap: anywhere;
+}
+
+/* No animation or transition is defined anywhere above. This block keeps it so if one is added. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
