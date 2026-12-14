@@ -227,7 +227,7 @@ test('US-012.7, S-01: rating a book changed behind the page shows the message an
   const c = controls(page, title);
   await expect(c.group).toBeVisible();
   await library.setStatus(book.id, 'reading'); // behind the page
-  await c.star(3).check();
+  await c.star(3).click(); // not check(): the radio is meant to disappear, so its checked state is not a post-condition
   await expect(c.entry.getByText('Only completed books can be rated.', { exact: true })).toBeVisible();
   await expect(shownStatus(c.entry, 'Reading')).toBeVisible();
   await expect(c.group).toHaveCount(0);
@@ -252,7 +252,7 @@ for (const action of ['status', 'rating', 'clear'] as const) {
     await expect(entries(page)).toHaveCount(2);
     await library.remove(book.id); // behind the page
     if (action === 'status') await chooseStatus(page, title, 'unread');
-    else if (action === 'rating') await c.star(5).check();
+    else if (action === 'rating') await c.star(5).click(); // not check(): the radio disappears with the entry
     else await c.clear.click();
     if (action === 'status') await expect(confirmDialog(page)).toBeHidden();
     await expect(messages(page)).toHaveText('This book no longer exists.');

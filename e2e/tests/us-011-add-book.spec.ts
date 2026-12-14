@@ -25,6 +25,38 @@ test('US-011.1 AC-1: labelled fields, Status options with Unread default, button
   await expect(f.status.locator('option:checked')).toHaveText('Unread');
 });
 
+test('US-011.2 AC-1, M-1: with the keyboard only, type the title, Tab, type the author, Enter adds the book', async ({ page, library }) => {
+  await page.goto('/');
+  await expect(form(page).title).toBeFocused();
+  const title = uniqueTitle('Keys only');
+  await page.keyboard.type(title);
+  await page.keyboard.press('Tab');
+  await expect(form(page).author).toBeFocused();
+  await page.keyboard.type('Key Author');
+  await page.keyboard.press('Enter');
+  await expect(messages(page)).toHaveText(`Book added: ${title}`);
+  await expect(entries(page).first()).toContainText(title);
+  await expect(form(page).title).toBeFocused();
+  expect((await library.list()).books.map((b) => [b.title, b.author, b.status])).toEqual([[title, 'Key Author', 'unread']]);
+});
+
+test('US-014.2 AC-1, M-1: the Status control and the Add button work with the keyboard alone', async ({ page, library }) => {
+  await page.goto('/');
+  const title = uniqueTitle('Keys status');
+  await page.keyboard.type(title);
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Key Author');
+  await page.keyboard.press('Tab');
+  await expect(form(page).status).toBeFocused();
+  await page.keyboard.press('r'); // type-ahead selects "Reading" with one change
+  await expect(form(page).status).toHaveValue('reading');
+  await page.keyboard.press('Tab');
+  await expect(form(page).add).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(messages(page)).toHaveText(`Book added: ${title}`);
+  expect((await library.list()).books[0]).toMatchObject({ title, status: 'reading' });
+});
+
 const CHECKS = [
   { name: 'empty title', title: '', author: 'An Author', field: 'title' },
   { name: 'whitespace-only title', title: '   ', author: 'An Author', field: 'title' },
