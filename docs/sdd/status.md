@@ -1,7 +1,7 @@
 # Project Status Board
 
 - Owner: Orchestrator (see `README.md` for edit rights per column)
-- Last updated: 2026-11-02
+- Last updated: 2026-12-14
 - Phase: 1 approved (constitution 1.0). Phase 2 approved and merged (spec 0.4.1, pull request 3, merged by the Sponsor with a merge commit; the ruleset still allows merge and rebase). Phase 3 reviewed (Liaison APPROVED, Security PASS), awaiting the Sponsor gate (plan, tasks, tiers P0 P1 P2, change requests CR-1 to CR-9). Sponsor decisions 2026-11-02: full P0 scope accepted (about 32 h), Increment 0 split into 0a and 0b, change requests go to review, Tasks 49 and 50 before the release tag, accessibility checker in tests only. Open items carried forward: set the required check source to GitHub Actions and squash-only merges in the ruleset, R-15 signature, `ask` rule check, attribution setting re-test in a new session (security.md section 10). 
 
 **Check this file before taking any work.** Definitions of stories, rules and tasks live in `spec.md` and `tasks.md`; this file only tracks state.
@@ -102,7 +102,10 @@ Governance in force: constitution 1.7 (direct dispatch, compact deliveries, ledg
 | 39+40 | E2E status, rating and delete | frontend | DONE | sdd-frontend-developer | PR 54 (merged) | 2 | | ACCEPT (197) | PASS (reduced, orchestrator, 198) | | brief 195; delivery 196 |
 | 54 | Focus after RATING_NOT_ALLOWED | frontend | DONE | sdd-frontend-developer | PR 56 (merged) | 2 | ce4843f | ACCEPT (201) | PASS (202) | | Sponsor decision 2026-11-13 (F-37-1); brief 199; delivery 200 |
 | 55 | Remove the inert `static-locations` property | backend | DONE | sdd-java-architect | PR 57 (merged) | 3 | 7b8b7f5 | ACCEPT (205) | PASS (206) | | Sponsor decision 2026-11-13 (SEC-F-126); constitution 1.8 in the same PR; brief 203; delivery 204 |
-| 43 | Accessibility check (axe) and its pin | frontend | IN_REVIEW | sdd-frontend-developer | `chore/task-43-accessibility-check` | 1 | | ACCEPT WITH FOLLOW-UPS (209) | PASS (210) | | Sponsor approved at the gate 2026-11-13; brief 207; delivery 208; PR 59 |
+| 43 | Accessibility check (axe) and its pin | frontend | DONE | sdd-frontend-developer | PR 59 (merged) | 1 | 8ff1d59 | ACCEPT WITH FOLLOW-UPS (209) | PASS (210) | | brief 207; delivery 208 |
+| 44 | Error matrix | frontend | DONE | sdd-frontend-developer | `test/task-44-45-47-errors-safe-rendering-keyboard` (chunk branch) | 1 | | | | | Security: increment; brief 211; chunk 44+45+47 (one review, one PR) |
+| 45 | Safe rendering | frontend | DONE | sdd-frontend-developer | `test/task-44-45-47-errors-safe-rendering-keyboard` (chunk branch) | 1 | | | | | Security: increment; brief 211; chunk 44+45+47 (one review, one PR) |
+| 47 | Keyboard and focus rules | frontend | DONE | sdd-frontend-developer | `test/task-44-45-47-errors-safe-rendering-keyboard` (chunk branch) | 1 | | | | | Security: increment; brief 211; chunk 44+45+47 (one review, one PR) |
 
 ## Spec coverage
 

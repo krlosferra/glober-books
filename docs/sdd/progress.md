@@ -323,3 +323,7 @@ Task 23b follow-up round (handoffs 130, 131): worst-case bound test added (`AddB
 ## Task 43: Accessibility check (axe) and its pin (IN_REVIEW)
 
 - Branch: `chore/task-43-accessibility-check`; delivery handoff 208. `@axe-core/playwright` 4.14.0 pinned exactly in `e2e/` (criterion 1 record in the handoff; constitution table proposal for Task 48). New `us-014-accessibility.spec.ts`: five scans (data state, two field errors, three dialogs) with zero serious or critical violations on WCAG 2.1 A and AA, run under the application's own CSP with no bypass. 110 unit tests pass; new spec 15 of 15 with `--repeat-each=3`. Full E2E run: 6 failures in older specs, listed in the handoff (2 reproduce on rerun).
+
+## Tasks 44, 45 and 47: Error matrix, safe rendering, keyboard and focus (IN_REVIEW)
+
+- Branch: `test/task-44-45-47-errors-safe-rendering-keyboard` (one chunk, one commit per task); delivery handoff 212. Test code only: `us-013-errors.spec.ts` and `us-013-timeout-updates.spec.ts` with the new support module `answers.ts` (Task 44), `us-014-safe-rendering.spec.ts`, `us-014-page-inputs.spec.ts` and an extended rule set in `frontend/js/sources.test.js` (Task 45, SEC-F-094), additions to the add-book, status-rating and accessibility specs (Task 47). Results are in handoff 212.
