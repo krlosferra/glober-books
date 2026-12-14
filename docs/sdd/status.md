@@ -106,7 +106,7 @@ Governance in force: constitution 1.7 (direct dispatch, compact deliveries, ledg
 | 44 | Error matrix | frontend | DONE | sdd-frontend-developer | `test/task-44-45-47-errors-safe-rendering-keyboard` (chunk branch) | 1 | | ACCEPT WITH FOLLOW-UPS (213) | PASS (214) | | Security: increment; brief 211; chunk 44+45+47 (one review, one PR) |
 | 45 | Safe rendering | frontend | DONE | sdd-frontend-developer | `test/task-44-45-47-errors-safe-rendering-keyboard` (chunk branch) | 1 | | ACCEPT WITH FOLLOW-UPS (213) | PASS (214) | | Security: increment; brief 211; chunk 44+45+47 (one review, one PR) |
 | 47 | Keyboard and focus rules | frontend | DONE | sdd-frontend-developer | `test/task-44-45-47-errors-safe-rendering-keyboard` (chunk branch) | 1 | | ACCEPT WITH FOLLOW-UPS (213) | PASS (214) | | Security: increment; brief 211; chunk 44+45+47 (one review, one PR) |
-| 46 | Styles polish | frontend | DONE | sdd-frontend-developer | `feature/task-46-styles-polish`feature/task-46-styles-polish` | 1 | | ACCEPT (217) | PASS (218) | | Security: increment; brief 215; delivery 216; commit 0427e60 |
+| 46 | Styles polish | frontend | DONE | sdd-frontend-developer | `feature/task-46-styles-polish` | 1 | | ACCEPT (217) | PASS (218) | | Security: increment; brief 215; delivery 216; commit 0427e60 |
 
 ## Spec coverage
 
