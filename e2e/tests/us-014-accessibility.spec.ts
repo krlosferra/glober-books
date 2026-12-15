@@ -95,6 +95,35 @@ test('US-014.1 AC-3: delete dialog open has no serious or critical violation', a
   expect(await unlabelledControls(page)).toEqual([]);
 });
 
+// Task 52: the same scan at the 360 px viewport of the mobile project (closes the open item of Task 43).
+const MOBILE_STATES: Array<{ name: string; open: (page: Page) => Promise<void> }> = [
+  { name: 'data state', open: async () => {} },
+  { name: 'add form with two field errors', open: async (page) => { await form(page).add.click(); await expect(page.locator('#author-error')).toBeVisible(); } },
+  { name: 'duplicate dialog', open: async (page) => {
+    await form(page).title.fill(titles[0]); await form(page).author.fill('Author A'); await form(page).add.click();
+    await expect(duplicate(page).dialog).toBeVisible();
+  } },
+  { name: 'status confirmation dialog', open: async (page) => {
+    await chooseStatus(page, titles[2], 'unread');
+    await expect(page.getByRole('dialog', { name: 'Confirm status change' })).toBeVisible();
+  } },
+  { name: 'delete dialog', open: async (page) => {
+    await controls(page, titles[0]).remove.click();
+    await expect(page.getByRole('dialog', { name: 'Delete book' })).toBeVisible();
+  } },
+];
+
+for (const { name, open } of MOBILE_STATES) {
+  test(`US-014.1 AC-1 @mobile: ${name} at 360 px has no serious or critical violation`, async ({ page }) => {
+    expect(page.viewportSize()?.width).toBe(360);
+    await page.goto('/');
+    await expect(entries(page)).toHaveCount(3);
+    await open(page);
+    expect(await seriousViolations(page)).toEqual([]);
+    expect(await unlabelledControls(page)).toEqual([]);
+  });
+}
+
 // Task 47: keyboard operation, the focus table of AP-8, the trap and the focus indicator.
 const heading = (page: Page) => page.getByRole('heading', { level: 2, name: 'Your books' });
 const deleteDialog = (page: Page) => page.getByRole('dialog', { name: 'Delete book' });
