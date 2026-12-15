@@ -107,6 +107,7 @@ Governance in force: constitution 1.7 (direct dispatch, compact deliveries, ledg
 | 45 | Safe rendering | frontend | DONE | sdd-frontend-developer | `test/task-44-45-47-errors-safe-rendering-keyboard` (chunk branch) | 1 | | ACCEPT WITH FOLLOW-UPS (213) | PASS (214) | | Security: increment; brief 211; chunk 44+45+47 (one review, one PR) |
 | 47 | Keyboard and focus rules | frontend | DONE | sdd-frontend-developer | `test/task-44-45-47-errors-safe-rendering-keyboard` (chunk branch) | 1 | | ACCEPT WITH FOLLOW-UPS (213) | PASS (214) | | Security: increment; brief 211; chunk 44+45+47 (one review, one PR) |
 | 46 | Styles polish | frontend | DONE | sdd-frontend-developer | `feature/task-46-styles-polish` | 1 | | ACCEPT (217) | PASS (218) | | Security: increment; brief 215; delivery 216; commit 0427e60 |
+| 51 | Long runs and timing figures (after the tag) | backend | DONE (conditions open) | sdd-java-architect | `test/task-51-long-runs-and-figures` | after tag | 5d4e494 | ACCEPT WITH FOLLOW-UPS (220); not closable: C-13 50-kill loop not run (Windows host), figures not from the reference machine, P0 `AddBoundWorstCaseIntegrationTest` failed on this host | not yet requested (Security: per task) | | delivery 219; needs a POSIX run of full verify and `-Dglober.longRuns=true`, see handoff 220 |
 
 ## Spec coverage
 

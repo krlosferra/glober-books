@@ -22,16 +22,16 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * The packaged application as a separate process: acknowledged writes survive a normal stop and a forced
  * kill (spec US-009.1, US-009.2, C-13, M-3; security SC-13). The kill is SIGKILL, sent right after the
- * answer of the write, 5 times for each of add, status change, rating change and delete (C-13 asks for 50
- * rounds in all; this task fixes 5 per operation). Every title and author carries the marker
- * {@link #MARKER}; the console of every process must not contain it.
+ * answer of the write, for each of add, status change, rating change and delete: 5 times at the P0 gate and
+ * 50 times in the long run of Task 51 (C-13, DEC-037), switched on with {@code -Dglober.longRuns=true}.
+ * Every title and author carries the marker {@link #MARKER}; the console of every process must not contain it.
  */
 class DurabilityIntegrationTest {
 
     private static final String BOOKS = "/api/v1/books";
     private static final String MARKER = "ZQXDATA";
-    private static final int KILLS = 5;
-    private static final String[] STATUS_CYCLE = {"reading", "completed", "unread", "completed", "reading"};
+    private static final int KILLS = Boolean.getBoolean("glober.longRuns") ? 50 : 5;
+    private static final String[] STATUS_CYCLE = {"reading", "completed", "unread", "completed", "reading", "unread"};
 
     @TempDir
     Path temp;
@@ -143,6 +143,16 @@ class DurabilityIntegrationTest {
         assertThat(list(app)).as("after delete").isEqualTo(after).doesNotContain(gone);
     }
 
+    /** The status written in a round: every round changes the status of the previous one. */
+    private static String statusOf(int round) {
+        return STATUS_CYCLE[(round - 1) % STATUS_CYCLE.length];
+    }
+
+    /** The rating written in a round: 1 to 5 in turn, so a round never repeats the previous rating. */
+    private static int ratingOf(int round) {
+        return (round - 1) % 5 + 1;
+    }
+
     private AppProcess killAndRestart(AppProcess app, String operation, int round) throws Exception {
         app.kill();
         assertThat(app.isAlive()).isFalse();
@@ -175,12 +185,12 @@ class DurabilityIntegrationTest {
         String id = add(app, "status", "unread");
         for (int round = 1; round <= KILLS; round++) {
             Reply changed = send(app, "PUT", BOOKS + "/" + id + "/status",
-                    "{\"status\":\"" + STATUS_CYCLE[round - 1] + "\"}");
+                    "{\"status\":\"" + statusOf(round) + "\"}");
 
             app = killAndRestart(app, "status", round);
 
             assertThat(send(app, "GET", BOOKS + "/" + id, null).body()).isEqualTo(changed.body());
-            assertThat(json.readTree(changed.body()).path("status").asString()).isEqualTo(STATUS_CYCLE[round - 1]);
+            assertThat(json.readTree(changed.body()).path("status").asString()).isEqualTo(statusOf(round));
         }
     }
 
@@ -189,12 +199,12 @@ class DurabilityIntegrationTest {
         AppProcess app = launch();
         String id = add(app, "rating", "completed");
         for (int round = 1; round <= KILLS; round++) {
-            Reply rated = send(app, "PUT", BOOKS + "/" + id + "/rating", "{\"rating\":" + round + "}");
+            Reply rated = send(app, "PUT", BOOKS + "/" + id + "/rating", "{\"rating\":" + ratingOf(round) + "}");
 
             app = killAndRestart(app, "rating", round);
 
             assertThat(send(app, "GET", BOOKS + "/" + id, null).body()).isEqualTo(rated.body());
-            assertThat(json.readTree(rated.body()).path("rating").asInt()).isEqualTo(round);
+            assertThat(json.readTree(rated.body()).path("rating").asInt()).isEqualTo(ratingOf(round));
         }
     }
 

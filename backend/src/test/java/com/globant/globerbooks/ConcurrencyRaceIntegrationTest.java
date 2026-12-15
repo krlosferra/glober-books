@@ -28,7 +28,8 @@ import org.springframework.test.context.DynamicPropertySource;
 /**
  * Real-port races on one book (spec S-08, S-09, BR-004, BR-013, DEC-018; security SEC-F-177). Each group of
  * requests is released together by a barrier. The tests assert the set of allowed answers and a final state
- * allowed by INV-1 to INV-4, never an interleaving.
+ * allowed by INV-1 to INV-4, never an interleaving. S-08 and S-09 run 20 iterations at the P0 gate and 200 in
+ * the long run of Task 51 (DEC-037), switched on with {@code -Dglober.longRuns=true}.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ConcurrencyRaceIntegrationTest {
@@ -36,7 +37,7 @@ class ConcurrencyRaceIntegrationTest {
     private static final String BOOKS = "/api/v1/books/";
     private static final Instant ADDED = Instant.parse("2026-02-01T08:00:00.000Z");
     private static final Instant DONE = Instant.parse("2026-02-10T09:00:00.000Z");
-    private static final int SPEC_ITERATIONS = 20;
+    private static final int SPEC_ITERATIONS = Boolean.getBoolean("glober.longRuns") ? 200 : 20;
     private static final int RACE_ITERATIONS = 60;
 
     @TempDir
