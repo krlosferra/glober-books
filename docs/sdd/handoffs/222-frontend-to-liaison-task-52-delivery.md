@@ -48,3 +48,8 @@ Method: the time is read in the page. An init-script MutationObserver on `#book-
 ## Risks
 - The 5,000-book test takes about 5.5 minutes (seeding through the API dominates), which lengthens the desktop suite.
 - The 1,000 ms threshold has about 650 ms of margin on this machine; a slower runner may need a decision, not a loosened test.
+
+## Review fixes
+- Security T52-S-1 (handoff 224): the desktop project's `grepInvert` replaced the top-level `/@isolation/` exclusion. It is now `/@mobile|@isolation/` (only `/@mobile/` when `@isolation` is requested on the command line). `npx playwright test --list --project=desktop` shows no @mobile and no @isolation test (194 tests); `--list --project=mobile` shows no @isolation test (11 tests); `--list --grep @isolation` lists the one Task 13 test.
+- Liaison F-52-1 (handoff 223): `measurements.spec.ts` now also asserts `scrollWidth <= clientWidth + 1` on the list title, author and entry, on each dialog text element and on each dialog, in the per-case @mobile test (all four cases).
+- Oracle proof: with every `overflow-wrap: anywhere` and `min-width: 0` removed from `frontend/css/styles.css` and the jar rebuilt, the mobile project failed 2 of 6 (the 500-code-point word: `list .entry-title: scrollWidth 8039 within clientWidth 262`; the combining-marks case: `scrollWidth 495 within clientWidth 262`). The CSS was restored (`git diff frontend/` empty), the jar rebuilt, and the mobile project passed 6 of 6.

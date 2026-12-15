@@ -115,6 +115,15 @@ async function expectInside(inner: Locator, outer: Locator, what: string, vertic
   expect(a!.y + a!.height, `${what}: bottom`).toBeLessThanOrEqual(b!.y + b!.height + 1);
 }
 
+/**
+ * The element does not scroll horizontally: its content fits its own box (+1 px tolerance). Unlike a bounding box,
+ * this fails when an unbroken word spills out of a container (F-52-1).
+ */
+async function expectNoOverflow(target: Locator, what: string): Promise<void> {
+  const { scroll, client } = await target.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+  expect(scroll, `${what}: scrollWidth ${scroll} within clientWidth ${client}`).toBeLessThanOrEqual(client + 1);
+}
+
 /** Every button of the dialog is visible, enabled and on screen; the Cancel button closes it. */
 async function expectButtonsOperable(page: Page, dialog: Locator): Promise<void> {
   for (const button of await dialog.getByRole('button').all()) {
@@ -171,17 +180,23 @@ test.describe('US-014.4 and US-014.6 at 320 CSS px', () => {
       await expect(item).toBeVisible();
       await expectInside(item.locator('.entry-title'), item, 'list title', true);
       await expectInside(item.locator('.entry-author'), item, 'list author', true);
+      for (const part of ['.entry-title', '.entry-author']) await expectNoOverflow(item.locator(part), `list ${part}`);
+      await expectNoOverflow(item, 'list entry');
 
       await item.getByRole('combobox').selectOption('unread');
       const status = page.getByRole('dialog', { name: 'Confirm status change' });
       await expect(status).toBeVisible();
       await expectInside(page.locator('#status-text'), status, 'status dialog text', false);
+      await expectNoOverflow(page.locator('#status-text'), 'status dialog text');
+      await expectNoOverflow(status, 'status dialog');
       await expectButtonsOperable(page, status);
 
       await item.getByRole('button', { name: /^Delete / }).click();
       const remove = page.getByRole('dialog', { name: 'Delete book' });
       await expect(remove).toBeVisible();
       await expectInside(page.locator('#delete-text'), remove, 'delete dialog text', false);
+      await expectNoOverflow(page.locator('#delete-text'), 'delete dialog text');
+      await expectNoOverflow(remove, 'delete dialog');
       await expectButtonsOperable(page, remove);
 
       await fillBook(page, title, author);
@@ -190,7 +205,9 @@ test.describe('US-014.4 and US-014.6 at 320 CSS px', () => {
       await expect(dialog).toBeVisible();
       for (const id of ['duplicate-title', 'duplicate-author', 'duplicate-text']) {
         await expectInside(page.locator(`#${id}`), dialog, id, false);
+        await expectNoOverflow(page.locator(`#${id}`), id);
       }
+      await expectNoOverflow(dialog, 'duplicate dialog');
       await expectButtonsOperable(page, dialog);
       const widths = await noHorizontalScroll(page);
       expect(widths.page, 'document scroll width after the dialogs').toBeLessThanOrEqual(320);

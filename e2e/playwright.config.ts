@@ -35,7 +35,12 @@ export default defineConfig({
   grepInvert: process.argv.includes('@isolation') ? undefined : /@isolation/,
   projects: [
     // Tests titled @mobile are layout and scan checks of the narrow viewport: they run only in the mobile project.
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, grepInvert: /@mobile/ },
+    // A project-level grepInvert replaces the top-level one, so the desktop project excludes @isolation itself too.
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'] },
+      grepInvert: process.argv.includes('@isolation') ? /@mobile/ : /@mobile|@isolation/,
+    },
     {
       name: 'mobile',
       use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 740 } },
