@@ -44,7 +44,7 @@ The database file is locked exclusively while the application runs: no other too
 `v0.1` and `v0.2` are checkpoints for trying the project, **not for real data**. Their database (`backend/data/globerbooks.db`) is deleted before Increment 1.
 
 ## Tests
-Logic tests of the frontend (from the repository root):
+Logic tests of the frontend (from the repository root; the quoted glob is required, no install needed):
 ```
 node --test "frontend/**/*.test.js"
 ```
@@ -54,7 +54,14 @@ cd e2e && npm ci --ignore-scripts
 npx playwright install chromium
 npx playwright test --grep @smoke
 ```
-The suite needs the built jar. Playwright starts the application itself on `127.0.0.1:18080` with a temporary database, so port 18080 must be free; it does not touch `backend/data/`. The full suite is `npx playwright test`. The hostile-environment check is run only on request:
+Notes for the end-to-end tests:
+- Use Node 24.22.2 (`.nvmrc`). `e2e/.npmrc` sets `engine-strict`, so `npm ci` stops with `EBADENGINE` on any other Node version; this is by design.
+- The suite needs the built jar `backend/target/globerbooks.jar`, with JDK 21 first on the `PATH` when you build it. `./mvnw verify` builds it after the backend tests; `./mvnw package -DskipTests` (about one minute) is enough for the end-to-end tests.
+- Playwright starts the application itself on `127.0.0.1:18080` with a temporary database in a fresh directory, so port 18080 must be free (the run stops at once if it is busy); it does not touch `backend/data/` and never uses port 8080.
+- Two Chromium projects: `desktop` (the default) and `mobile` (360 by 740 pixels, only the tests tagged `@mobile`). The smoke run is 6 tests.
+- The full suite is `npx playwright test` (205 tests; it includes the 1,000 and 5,000 entry measurements and takes about 21 minutes on a development workstation, most of it in `us-010-library-states.spec.ts` and `measurements.spec.ts`). The report of a run is `npx playwright show-report`.
+- The hostile-environment check is run only on request:
 ```
 npx playwright test --grep @isolation
 ```
+- The accessibility scan (`@axe-core/playwright` 4.14.0) and every other check run inside this suite; there is no separate command. Story-to-test mapping: `docs/sdd/frontend-testing.md` section 8.
