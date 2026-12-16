@@ -52,7 +52,7 @@ frontend/
 ├── js/api/ (http.js, booksApi.js), js/logic/ (pure modules), js/ui/ (DOM only)
 └── css/tokens.test.js, js/sources.test.js, and one *.test.js beside each logic and api module (node:test; 126 tests at Task 52)
 ```
-There is no `__screenshots__/` directory and no visual regression test: `@visual`, `@a11y` and `@errors` tags are not used. The tags in use are `@smoke` (6 tests), `@mobile` (run only by the `mobile` project, 360 by 740) and `@isolation` (run only on request). `.gitignore` excludes `node_modules`, `playwright-report`, `test-results`.
+There is no `__screenshots__/` directory and no visual regression test: `@visual`, `@a11y` and `@errors` tags are not used. The tags in use are `@smoke` (6 tests), `@mobile` (run only by the `mobile` project, 360 by 740), `@isolation` (run only on request) and `@slow` (the 5,000-entry measurement, run only on request). `npx playwright test --grep @slow` runs the 5,000-entry test. `.gitignore` excludes `node_modules`, `playwright-report`, `test-results`.
 
 ## 3. Configuration standards (`playwright.config.ts`)
 
@@ -61,7 +61,7 @@ There is no `__screenshots__/` directory and no visual regression test: `@visual
 - `workers: 1` and `fullyParallel: false` while a single SQLite file backs the app (shared state); revisit only if the plan introduces per-worker databases.
 - `retries: 0`. A flaky test is a defect to fix, not to retry. (If the Sponsor later allows CI retries, they must be reported as flakes.)
 - `use`: `trace: 'retain-on-failure'`, `screenshot: 'only-on-failure'`, `video: 'off'` (enable temporarily when debugging).
-- `projects`: `desktop` (Chromium, `devices['Desktop Chrome']`, excludes `@mobile` and `@isolation`) and `mobile` (Chromium, viewport 360×740, runs only tests titled `@mobile`); more browsers only when approved.
+- `projects`: `desktop` (Chromium, `devices['Desktop Chrome']`, excludes `@mobile`, `@isolation` and `@slow`) and `mobile` (Chromium, viewport 360×740, runs only tests titled `@mobile`); more browsers only when approved.
 - `reporter`: `list` locally and `html` (not auto-opened) plus a machine-readable one in CI; reports are git-ignored.
 - `expect` timeout kept at the default or lower; never use fixed sleeps (`waitForTimeout`).
 
@@ -69,7 +69,7 @@ Cloud-session note: the orchestrator's cloud environment ships a preinstalled Ch
 
 ## 4. Test design rules
 
-1. **Spec-derived.** Every test traces to a story, acceptance criterion or business rule. Title format: `US-003 AC-2: rating control is available only for completed books`. Group with `test.describe('US-003 Rate completed books', ...)`. Tags in use: `@smoke` (critical path, runs on every change), `@mobile` (narrow-viewport project only), `@isolation` (hostile-environment check, on request only).
+1. **Spec-derived.** Every test traces to a story, acceptance criterion or business rule. Title format: `US-003 AC-2: rating control is available only for completed books`. Group with `test.describe('US-003 Rate completed books', ...)`. Tags in use: `@smoke` (critical path, runs on every change), `@mobile` (narrow-viewport project only), `@isolation` (hostile-environment check, on request only), `@slow` (5,000-entry measurement, on request only: `npx playwright test --grep @slow`).
 2. **Oracles come from the spec**, never from what the UI currently does.
 3. **Locators** by user-facing semantics: `getByRole`, `getByLabel`, `getByText`, `getByTestId` only when no accessible name exists (and then the markup gets a `data-testid` in the same task). No CSS or XPath selectors tied to layout.
 4. **Isolation:** each test creates its own data with a unique suffix (for example a timestamp or random token in the title) and asserts only on that data. Tests must not depend on order or on other tests' data. No test-only endpoints or backdoors in the application.

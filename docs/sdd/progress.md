@@ -370,3 +370,9 @@ Task 23b follow-up round (handoffs 130, 131): worst-case bound test added (`AddB
 | Other open items | OPEN | | `@slow` tag for the 5,000-entry test (Sponsor, Task 48; needs `playwright.config.ts`, not in this task); rating-radio fragility of `us-012-status-rating.spec.ts`; F-52-1 is fixed (a910af6); gaps 1 to 3 of `frontend-testing.md` section 8 (US-012.9, `lang` and `main`, disabled controls during rating and delete) |
 
 Liaison confirmation that constitution, spec, plan, tasks and the board describe the final code, and the board update, are left to the orchestrator (criterion 4).
+
+## Task 56: Release gap tests (IN_REVIEW)
+
+- Branch `test/task-56-release-gap-tests`; delivery handoff 229. Tests and config only: `e2e/tests/release-gaps.spec.ts` (new, 6 tests: US-012.9 three, US-012.6 in flight two, US-014.4 `lang` and `main` one), `e2e/tests/measurements.spec.ts` (tag `@slow` on the 5,000-entry test), `e2e/playwright.config.ts` (desktop `grepInvert`), `docs/sdd/frontend-testing.md` (tag lists, the `--grep @slow` line).
+- Results: `release-gaps.spec.ts` with `--repeat-each=3` on desktop: 18 passed, 0 failed (after one test-code correction of the first run); `measurements.spec.ts`: 7 passed (the 5,000-entry test is not in the default list, `--list --grep @slow` lists it, it was not run); `--grep @smoke`: 6 passed. The full suite was not run (brief).
+- Deviation: the config regexes of the brief exclude `@slow` even when `--grep @slow` is given, so the exclusion is lifted when `@slow` is named on the command line, exactly like `@isolation` (both branches of the `@isolation` condition kept).

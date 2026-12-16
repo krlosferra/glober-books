@@ -36,10 +36,14 @@ export default defineConfig({
   projects: [
     // Tests titled @mobile are layout and scan checks of the narrow viewport: they run only in the mobile project.
     // A project-level grepInvert replaces the top-level one, so the desktop project excludes @isolation itself too.
+    // @slow (the 5,000-entry measurement) runs only on request: `npx playwright test --grep @slow`
+    // (like @isolation, the exclusion is lifted when the tag is named on the command line).
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'] },
-      grepInvert: process.argv.includes('@isolation') ? /@mobile/ : /@mobile|@isolation/,
+      grepInvert: process.argv.includes('@isolation')
+        ? (process.argv.includes('@slow') ? /@mobile/ : /@mobile|@slow/)
+        : (process.argv.includes('@slow') ? /@mobile|@isolation/ : /@mobile|@isolation|@slow/),
     },
     {
       name: 'mobile',
