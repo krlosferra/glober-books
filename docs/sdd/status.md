@@ -1,7 +1,7 @@
 # Project Status Board
 
 - Owner: Orchestrator (see `README.md` for edit rights per column)
-- Last updated: 2026-12-14
+- Last updated: 2026-12-16
 - Phase: 1 approved (constitution 1.0). Phase 2 approved and merged (spec 0.4.1, pull request 3, merged by the Sponsor with a merge commit; the ruleset still allows merge and rebase). Phase 3 reviewed (Liaison APPROVED, Security PASS), awaiting the Sponsor gate (plan, tasks, tiers P0 P1 P2, change requests CR-1 to CR-9). Sponsor decisions 2026-11-02: full P0 scope accepted (about 32 h), Increment 0 split into 0a and 0b, change requests go to review, Tasks 49 and 50 before the release tag, accessibility checker in tests only. Open items carried forward: set the required check source to GitHub Actions and squash-only merges in the ruleset, R-15 signature, `ask` rule check, attribution setting re-test in a new session (security.md section 10). 
 
 **Check this file before taking any work.** Definitions of stories, rules and tasks live in `spec.md` and `tasks.md`; this file only tracks state.
@@ -33,9 +33,9 @@ Any ──► SUPERSEDED (replaced by another item; never deleted)
 
 Work can stop at any time for lack of usage. Resume with: `git fetch`, read this section, `docs/sdd/active-conditions.md` (what is open), the backlog board below, and the open pull requests. Do not read old handoffs unless a task, the ledger or a report cites one.
 
-State on 2026-11-10: `main` holds everything up to Task 34b (pull request 42) and the Liaison and Security definitions of pull request 43. Backend Tasks 01 to 34b are DONE (Increments 0a and 0b done and tried by the Sponsor; tag `v0.1` exists; tag `v0.2` is the Sponsor's to create, ledger S-1). SEC-F-178 (the packaged jar did not use the guard) is CLOSED, so nothing blocks a tag.
+State on 2026-12-16: `main` holds every task up to Task 52 (pull request 63) and Task 51 (pull request 62). All backend tasks (including 55) and frontend Tasks 24 to 47, 52 and 54 are DONE; tag `v0.1` exists; tag `v0.2` is the Sponsor's to create (ledger S-1). Task 48 (release documentation) is on `docs/task-48-release-docs` (pull request 64 open, audit 226, Security 227), not merged: not DONE until the release items below are settled. Task 51 is merged with conditions open (handoff 220: POSIX host run, C-13 50-kill loop, SEC-F-201).
 
-Next: Task 41+42 (implemented on `test/task-41-42-capacity-performance`, handoff 161, review and merge pending), then 49+50 (raw-socket run and release sweep, before the tag) and 51 (long runs, after the tag). The frontend is untouched since Increment 0b: Tasks 24 to 29 (Increment 1) and 35 to 48, 52, 53 remain.
+Next: Task 56 (release gap tests, READY, handoff 228 brief), then the Sponsor's items before the release tag (handoff 226 section 7): constitution amendment 1.9 (axe pin row, drift D-1), a clean-clone `./mvnw verify` once the registry token is renewed, and the merge of Task 48 on the Sponsor's order. Then Task 53 (final pass, after the tag; it depends on 56). Drift D-3 to D-5 (tasks, spec and plan headers and open ledger lines) are PM and plan-owner work (handoff 226 section 3).
 
 Governance in force: constitution 1.7 (direct dispatch, compact deliveries, ledger, review cadence of 1.3 to 1.6). One task at a time for implementation; review chunks of 2 to 4 related non-protected tasks; protected-surface tasks are reviewed alone. Merges only on the Sponsor's explicit order.
 
@@ -46,7 +46,7 @@ Governance in force: constitution 1.7 (direct dispatch, compact deliveries, ledg
 | 1 Constitution | APPROVED: constitution 1.0 | round 3: APPROVED WITH CHANGES (handoff 004), MAJORs applied | round 3: PASS WITH CONDITIONS (handoff 006); guard fixes applied; platform steps verified (security.md section 10) | approved 2026-10-30 | 2026-10-30 |
 | 2 Specify | APPROVED: spec 0.4.1 | round 3: APPROVED (handoff 016) | round 3: PASS at spec level (handoff 019) | approved 2026-10-30 (confirmed: 2 s add bound is a security bound and is never cut; 409 for DUPLICATE_BOOK and LIBRARY_FULL; RATING_NOT_ALLOWED stays 400) | 2026-10-30 |
 | 3 Plan and tasks | APPROVED and merged: plan 0.2, tasks 0.5, spec 0.4.3, constitution 1.2 (pull request 4, squash) | round 3: APPROVED (handoff 031) | round 2: PASS at design level (handoff 032) | approved 2026-11-02 (35.75 h scope; CR-1 to CR-9 and DEC-034; SC-33 amendment; R-20 accepted) | 2026-11-02 |
-| 4 Implement | in progress: Increments 0a and 0b DONE; backend complete up to 34b; frontend Increment 1 not started | | | | |
+| 4 Implement | in progress: Increments 0 to 3 built (Task 48 awaiting merge, conditions open); Tasks 49+50, 51 and 52 done; Task 56 READY, Task 53 TODO | | | | |
 | 5 Drift / change | not started | | | | |
 | 6 Contrast | not started | | | | |
 
@@ -110,6 +110,8 @@ Governance in force: constitution 1.7 (direct dispatch, compact deliveries, ledg
 | 51 | Long runs and timing figures (after the tag) | backend | DONE (conditions open) | sdd-java-architect | `test/task-51-long-runs-and-figures` | after tag | 5d4e494 | ACCEPT WITH FOLLOW-UPS (220); not closable: C-13 50-kill loop not run (Windows host), figures not from the reference machine, P0 `AddBoundWorstCaseIntegrationTest` failed on this host | not yet requested (Security: per task) | | delivery 219; needs a POSIX run of full verify and `-Dglober.longRuns=true`, see handoff 220 |
 | 52 | Measurements and responsive layout | frontend | DONE | sdd-frontend-developer | `chore/task-52-measurements-responsive` | 1 | 3bcb5a0 | ACCEPT WITH FOLLOW-UPS (223) | PASS WITH CONDITIONS (224), fixed in a910af6 | | Security: increment; delivery 222; follow-ups F-52-1 (closed, handoff 226), F-52-2 in active-conditions |
 | 48 | Release documentation | frontend | DONE (conditions open) | sdd-frontend-developer | `docs/task-48-release-docs` | 1 | | ACCEPT WITH FOLLOW-UPS (226): criteria 1, 2 met; criterion 3 partly (`./mvnw verify` not run, expired token); criterion 4 drift listed in 226; not DONE until the release items of 226 section 4 are settled | PASS WITH CONDITIONS (227; SEC-F-202 and 203 fixed) | | delivery 225; commit 00a7789 |
+| 56 | Release gap tests (US-012.9, US-012.6 in flight, US-014.4 `lang` and `main`, `@slow` tag) | frontend | DONE | sdd-frontend-developer | `test/task-56-release-gap-tests` | 0 | 8beaed2 | ACCEPT (230): criteria 1 to 5 met; `@slow` deviation accepted | PASS (231) | | Tier P0, Security: per task; depends on 48 (DONE with conditions) and 52 (DONE); source handoff 226 section 4; brief 228; delivery 229. Branch from `main` after pull request 64 merges, else from the Task 48 branch tip (both edit `frontend-testing.md`) |
+| 53 | Final pass (exploration at 320 and 360 px, traceability and cut-list report) | frontend | TODO | sdd-frontend-developer | `docs/task-53-final-pass` | 0 | | | | | After the tag; depends on 56 (and 52, DONE); Security: per task; re-count the figures of `frontend-testing.md` section 8 and the README (drift D-6) |
 
 ## Spec coverage
 

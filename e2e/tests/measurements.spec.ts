@@ -76,7 +76,7 @@ test.describe('US-010.9 measurements', () => {
     expect(ms, 'all 1,000 entries present within 1,000 ms after the load event').toBeLessThanOrEqual(1000);
   });
 
-  test('US-010.9: with 5,000 typical books the time until all entries are present is recorded, with no threshold', async ({ page }, testInfo) => {
+  test('US-010.9 @slow: with 5,000 typical books the time until all entries are present is recorded, with no threshold', async ({ page }, testInfo) => {
     await seedTypical(5000);
     const ms = await msAfterLoad(page, 5000);
     testInfo.annotations.push({ type: 'US-010.9 ms after load (5,000 typical books, no threshold)', description: String(ms) });
