@@ -1,0 +1,51 @@
+# Handoff 226: Audit report, Task 48 (release documentation)
+- From: liaison   To: orchestrator   Type: AUDIT_REPORT   Re: delivery 225, branch `docs/task-48-release-docs`, commit 00a7789
+
+Mode: F (documents) with the criterion 4 drift check.
+
+## 1. Verdict
+**ACCEPT WITH FOLLOW-UPS (Task 48).** Criteria 1 and 2 are met. Criterion 3 is met in part: the `./mvnw verify` command of the README was not run (expired registry token), and this is stated, not hidden. Criterion 4 is this report (section 3). Task 48 should not be marked DONE or tagged until the release items of section 4 are decided. Diff scope: `README.md`, `docs/sdd/frontend-testing.md`, `docs/sdd/progress.md` and handoff 225 only (checked with `git show --stat`). No attribution text found.
+
+## 2. Evidence (what I re-checked, what I took from the delivery)
+- Layout (criterion 1): `ls e2e e2e/tests frontend` matches the section 2 tree (13 spec files, `support/`, `.npmrc`, `playwright.config.ts` with `grepInvert` on `@isolation` and `@mobile`; `frontend/css/tokens.test.js`, `js/sources.test.js`). The `@axe-core/playwright` 4.14.0 row is consistent with constitution line 45 (approved, pin to be written at the first accessibility task).
+- Titles (criterion 2): I grepped 26 E2E title stems in `e2e/tests` and 7 in `frontend/**/*.test.js`; all exist and sit in the file the table names. One stem is not literal: `US-011.9 AC-1: LIBRARY_FULL ...` is built from `${id} AC-1: ${name} shows its 5.9 text once ...` (`us-011-add-failures.spec.ts:85`, case table line 78); the table's "up to the first colon exact, `<x>` parameterised" rule covers it. No invented titles found.
+- Not re-run by me: the clean-clone results (126 unit tests, 6 smoke, 205 full, `package -DskipTests`). They are taken from handoff 225 and `progress.md`. I did not run `mvnw verify`, `npm ci` or Playwright.
+- F-52-1: verified in commit a910af6 (`expectNoOverflow`, `scrollWidth <= clientWidth + 1`, applied to entry parts, item and the three dialogs in `measurements.spec.ts`). Closed in `active-conditions.md`. Residual: `us-014-safe-rendering.spec.ts` (desktop bounding-box test) was not given the same check; the never-cut stylesheet rule is guarded by `tokens.test.js` (reading the stylesheet), so this is INFO.
+
+## 3. Criterion 4: does the documentation describe the final code? Drift list
+| ID | Severity | Document | Drift | Owner and action |
+|---|---|---|---|---|
+| D-1 | MAJOR | `constitution.md` Tech Stack pin table (line 26 area) | No row for `@axe-core/playwright` 4.14.0 / `axe-core` 4.14.0 exact, though line 45 says the pin is "written into the pin table" and the lockfile has it. `frontend-testing.md` section 1 now states the pin. Constitution line 10 treats a pinned version as an amendment | Sponsor: amendment 1.9 (proposal text in handoff 225). Also align the setup commands (lines 86, 87: `npm ci` versus `npm ci --ignore-scripts` of the README and `.npmrc`, and the stricter `engine-strict` stop on a Node other than 24.22.2) |
+| D-2 | MAJOR | `status.md` | Resume point is dated 2026-11-10 ("frontend untouched ... Tasks 24 to 29 and 35 to 48, 52, 53 remain", "Task 41+42 pending"); the Phase 4 gate row says "frontend Increment 1 not started"; "Last updated" 2026-12-14; no row for Task 53; Task 48 row was missing (added by me, IN_REVIEW); Task 51 is "DONE (conditions open)" | Orchestrator: rewrite the resume point and the Phase 4 row; add Task 53 (TODO/READY); set Task 48 to DONE only at merge |
+| D-3 | MINOR | `tasks.md` | Header `Status: Draft (Phase 3, round 3 of 3...)`, version 0.6.8 of 2026-11-13; Task 51 to 53 rows and the Task 54/55 entries are fine. PM debt items of ledger section 6 (Task 34a-2, 34b, 31b wording; file-list deviations) still open | PM: set the header to the approved state; settle the section 6 items |
+| D-4 | MINOR | `spec.md` 0.4.6 | Status line still describes change requests "awaiting diff check"; open spec lines of ledger section 6 (T-17/T-19 wording, E-37 row 1 per R-26, T-33, focus rule after RATING_NOT_ALLOWED and after "Try again", `everLoaded`) | PM |
+| D-5 | MINOR | `plan.md` 0.2 ("Phase 3 draft, round 2 of 3", 2026-11-02) and `plan-appendix.md` AP-9.1 | AP-9.1 E2E layout lists 10 spec files and the tags `@errors`, `@a11y`, `@perf`; delivered tree has 13 files (adds `us-010-library-states`, `us-011-add-failures`, `us-012-keyboard`, `us-013-timeout-updates`, `us-014-page-inputs`), `answers.ts`, `requests.ts`, `storage.ts`, `view.ts`, and only `@smoke`, `@mobile`, `@isolation`. Plan Amendments of ledger section 6 not applied | Plan owner: add "Plan Amendments" (delivered layout, tags, logging keys, `RouteTable`, the 6-minute verify time). `frontend-testing.md` section 2 is now the accurate source; the appendix should point to it |
+| D-6 | INFO | `frontend-testing.md` | Section 8 table and `progress.md` numbers (126 unit tests, 205 E2E, about 21 minutes) are a snapshot; the README states them as figures | Acceptable; they are labelled "after Task 52". Re-count at Task 53 |
+
+Everything else I looked at (spec Appendix numbering, DEC-030 never-cut list, tier register section 7.2, the README test section) matches the code.
+
+## 4. Gaps the delivery admits: classification and what must happen before release
+Tier source: `tasks.md` section 7.2; never-cut list: `spec.md` section 1 (Delivery priorities) and DEC-030. The never-cut list holds invariants, business rules, security criteria, E-22, the stylesheet containment rules, the 2 s add bound, the 300 ms parser bound and E-33. None of the three gaps is on it.
+
+| Gap | Tier | Never cut? | Assessment | Required before the tag |
+|---|---|---|---|---|
+| US-012.9 no control edits title or author | P0 (register: "US-012.1 to .7, .9") | No (a negative business rule, not a security criterion), but a P0 and a Must requirement with no verification at all. Task 38 criterion 4 asked for MCP exploration evidence, and the Playwright MCP never reached the agents (ledger, Sponsor decision 2026-11-13), so that evidence does not exist either | MAJOR for the release. Plan A: one E2E assertion on an entry (no textbox, no edit control; the only controls are status, rating group, Delete) plus the dialogs. 10 to 15 minutes. Plan B: the Sponsor records an acceptance that "true by construction" is enough. I recommend A | Decide A or B before the tag. If A, a small test task (tests dir, outside Task 48's file list) |
+| US-014.4 `lang="en"` and the `main` landmark | P0 (register: split, Task 12) | No | MINOR. `html-has-lang` and `landmark-one-main` run inside the five axe scans (P0 US-014.1), but `html-has-lang` accepts any valid language, so "en" exact is unasserted. Tasks 12 criterion 1 asked for both | Add two assertions (`html[lang=en]`, `getByRole('main')`) to `us-010-library-view.spec.ts` in the same test task as US-012.9. If not added, record as accepted in the release notes |
+| US-012.6 disabled controls during a rating or delete request | P0, partial (status change asserted by `US-013.6 AC-3`) | No | MINOR to MAJOR (an in-flight guard protects against double submits; the server side is idempotent-safe by the one-connection lock). The clause is spec text, so an unasserted half is a documented gap, not a pass | Extend the held-request test to a rating and a delete (the helper `deferred()` exists), same test task. Else record as accepted |
+| `@slow` tag for the 5,000-entry test | LOW, Sponsor decision 2026-11-13 assigned to Task 48 | n/a | Task 48 could not do it (`playwright.config.ts` is Task 13's file and not in this task's list); still open in the ledger. The full suite is 20.9 min, and the README promises "about 21 minutes" | Sponsor: confirm a one-line config task before the tag, or reassign the item. The README wording must follow the choice |
+| `./mvnw verify` on a clean clone | criterion 3 | n/a | Not run (HTTP 401 for `spotbugs-maven-plugin:4.10.5.0`). The last green full `verify` is 49+50 (1,328 tests). The README command is therefore unverified on a clean clone, and the Task 51 conditions (POSIX host, SEC-F-201, C-13) also need a POSIX run | The Sponsor renews the registry token; one clean-clone `verify` in the background (under 9 minutes limit: expect about 9 to 10 minutes, so run it with the tool's limit in mind or split Surefire and Failsafe) before the tag, together with the SEC-F-201 run |
+
+Also open and not caused by Task 48: F-52-2 and F-29-2 (dialog clipping at short heights; PM or Sponsor decision), rating-radio fragility (`radio.check()`), the Task 51 conditions, S-5 platform protection, S-7 container leftovers. Accepted limits (R-24, R-25, R-26, SEC-F-194, R-13/R-23 family, others of section 4 of the ledger) must appear in the release notes; the README is where Task 53 or the tag step writes them.
+
+## 5. Classification of the delivery against the checks
+- Layer 1 (spec compliance): documents only, no code, no dependency, no secret, scope matches the file list of the task. The pin proposal was not applied to the constitution (correct, rule 3).
+- Layer 2: none required (Tests: none). The table is an oracle map; it correctly marks gaps and does not claim `VERIFIED`. Reminder from `frontend-testing.md` section 7: a story becomes `VERIFIED` only when its E2E tests are green on `main`.
+- Layer 1b: single atomic commit, subject `docs(frontend): release documentation and story-to-test table [Task-48]`; no attribution. Branch name matches the task.
+- Security gate: documents only; no verdict needed beyond the per-task header. I recommend a reduced Security note only if the constitution amendment D-1 is made (a pin).
+
+## 6. Edits I made (own scope)
+- `docs/sdd/status.md`: Task 48 row added (IN_REVIEW) and the Task 52 note updated to say F-52-1 is closed.
+- `docs/sdd/active-conditions.md`: Liaison F-52-1 row removed; one line added under "Closed since the ledger was created". The `@slow` and axe-scope rows stay open.
+
+## 7. Next step
+Orchestrator: (1) decide US-012.9 A or B and the two P0 assertions (one small test task); (2) Sponsor: constitution amendment 1.9 (axe pin row); (3) rewrite the resume point and Phase 4 row of `status.md`, add Task 53; (4) clean-clone `./mvnw verify` once the token is renewed; (5) merge Task 48 on the Sponsor's order; then Task 53. The release tag follows the Sponsor's decision after items 1, 2 and 4.
