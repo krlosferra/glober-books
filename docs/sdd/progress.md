@@ -376,3 +376,55 @@ Liaison confirmation that constitution, spec, plan, tasks and the board describe
 - Branch `test/task-56-release-gap-tests`; delivery handoff 229. Tests and config only: `e2e/tests/release-gaps.spec.ts` (new, 6 tests: US-012.9 three, US-012.6 in flight two, US-014.4 `lang` and `main` one), `e2e/tests/measurements.spec.ts` (tag `@slow` on the 5,000-entry test), `e2e/playwright.config.ts` (desktop `grepInvert`), `docs/sdd/frontend-testing.md` (tag lists, the `--grep @slow` line).
 - Results: `release-gaps.spec.ts` with `--repeat-each=3` on desktop: 18 passed, 0 failed (after one test-code correction of the first run); `measurements.spec.ts`: 7 passed (the 5,000-entry test is not in the default list, `--list --grep @slow` lists it, it was not run); `--grep @smoke`: 6 passed. The full suite was not run (brief).
 - Deviation: the config regexes of the brief exclude `@slow` even when `--grep @slow` is given, so the exclusion is lifted when `@slow` is named on the command line, exactly like `@isolation` (both branches of the `@isolation` condition kept).
+
+## Task 53: Final pass and cut-list report (IN_REVIEW)
+
+- Date: 2026-12-16. Branch: `docs/task-53-final-pass` (from the tip of `test/task-56-release-gap-tests`, pull request 65 pending); delivery handoff 232. Documents only: this entry, the test counts of `README.md` and the heading of `docs/sdd/frontend-testing.md` section 8 (counts re-counted, drift D-6). No spec, plan, tasks, constitution, code or test change.
+- Counts (re-counted on this branch): `node --test "frontend/**/*.test.js"` 126 tests, 126 pass, 0 fail. `npx playwright test --list`: 210 tests by default (199 `desktop`, 11 `mobile`); `--grep @slow` 1 test; `--grep @isolation` 1 test; 212 with both on-request tests. The default list was not timed here; the last timed full run (Task 48) is 205 tests in 20.9 min with the 5,000-entry test included.
+
+### Exploration at 320 and 360 pixels (criterion 1)
+
+- Method: a scripted run (plain Node with the pinned `@playwright/test` 1.64.1 API, headless Chromium, touch enabled; the script and 22 screenshots stay in the scratchpad, not in the repository; the Playwright MCP is not available). The packaged jar was rebuilt first (`./mvnw -B package -DskipTests`, BUILD SUCCESS) and started with the E2E launcher on `127.0.0.1:18080` with a fresh temporary database per width (port 8080 never used). Viewports 320 by 568 and 360 by 740. Caveat: JDK 21.0.8 (below the documented floor 21.0.12) and Node 24.21.0 (not the pin), as in Task 48 (SEC-F-202).
+- Flows run at each width: first load (empty), add (three books, one per status), duplicate dialog (initial focus, Escape, Add anyway), filter (Reading, Completed, All), rating on a completed book, status change away from completed with the confirmation dialog (Cancel restores the select, Continue clears rating and date), set and clear a rating, delete (Cancel, then confirm), field errors on an empty submit, add answered 500, add with the network cut, list load answered 500 and Try again, and two long texts (200 unbroken characters; a long wrapping title and author).
+- Results, same at both widths: no horizontal scrolling (`scrollWidth` equals the viewport) and no element outside the viewport in every state measured (empty, three books, rated entry, 200-character unbroken text, long wrapping text, field errors, list error); each dialog lies inside the viewport with both buttons visible and 44 px high (at 320 px: duplicate 288 by 320, status 288 by 252, delete 288 by 192); focus: Title at load, Cancel when a dialog opens, Title after Escape or Add anyway, the status select after Cancel of the status dialog, the Delete button after Cancel of a delete, the "Your books" heading after a confirmed delete; the messages are those the spec words for 500, network failure, field errors and list failure; Try again recovers; no console error, no CSP violation, no page error.
+- No deviation from the spec was found, and no defect in `frontend/`. Observations and spec gaps (none changes a pass or fail; the spec defines none of them, so nothing was changed):
+
+| ID | Observation | Where | Spec position |
+|---|---|---|---|
+| O-1 | After an add at 320 by 568 the new entry starts at 632 px, below the fold (at 360 by 740 only its top is visible). The "Book added" message is visible at the top; focus goes to Title as US-011.5 says | add form, list | gap: no rule brings the new entry into view; low |
+| O-2 | The confirmation "Book added: <title>", "Delete <title>" and "Clear rating of <title>" carry the whole title. A 200-character word makes a ten-line message and a ten-line Delete button at 320 px; contained and operable | messages, entry buttons | follows the accessible-name wording of US-012; gap: no limit on the visible length; low |
+| O-3 | In a completed entry the order is status select, Delete, then the rating radios and Clear rating: Delete sits between the status and the rating controls. The delete dialog protects the action | entry | gap: no control order defined; low |
+| O-4 | Targets: dialog buttons 44 px high, the status select 43 px, filter and rating labels 32 px or less (none under 24 px). The filter group wraps "Completed" to a second line at 320 px | entry, filter | WCAG 2.1 AA has no target-size rule (2.2 does); informational |
+| O-5 | The first add on a fresh JVM took about 1.5 s at both widths, the next ones 167 ms | server start | within the 10 s add metric; informational |
+
+- Not explored (open): real touch devices and gestures, text zoom to 200%, screen readers, browsers other than Chromium, viewport heights under 568 (F-29-2 and F-52-2), the 500-code-point visual at these widths (asserted by Task 52 tests), a 320 px axe scan (the 360 px scans of Task 52 exist; no criterion asks for 320).
+
+### Story-to-test table (criterion 2)
+
+`docs/sdd/frontend-testing.md` section 8 maps every criterion of US-010 to US-014, SC-38 and SC-09 to its tests; gaps 1 to 3 (US-012.9, `lang` and `main`, disabled controls in flight) were closed by Task 56, so no criterion of those stories is without a test. Open items that touch the table, with their tier:
+
+| Item | Tier | State |
+|---|---|---|
+| Dialog vertical containment at short heights (F-52-2, F-29-2) | P1 (bounding-box measurement); ledger LOW | PM decision; not asserted |
+| Rating-radio fragility of `us-012-status-rating.spec.ts` (`radio.check()` races the re-render) | P0 stories, ledger LOW | open for a later E2E task |
+| Hand-written name check does not resolve `aria-labelledby`; no 320 px axe scan | P0 scan (US-014.1), ledger INFO | open, no criterion |
+| 5,000-entry measurement | P2 | done, on request (`@slow`, Task 56) |
+
+### Cut-list report (criterion 3; spec section 1, DEC-030)
+
+| Item | Tier | State | Evidence or what is open |
+|---|---|---|---|
+| US-010.9 1,000 entries within 1,000 ms | P1 | DONE | 306, 350 and 362 ms in three recordings (Tasks 48 and 52) |
+| US-010.9 5,000 entries, recorded | P2 | DONE (on request) | 663, 544 and 732 ms; `--grep @slow` |
+| US-014.4 320-pixel clause | P1 | DONE | Task 52 tests and this exploration (no overflow at 320 and 360) |
+| US-014.6 bounding-box measurement | P1 | DONE for the normal viewport and 320 px; OPEN for short heights | F-52-2, F-29-2 (PM decision) |
+| US-014.3 contrast and US-014.5 motion | P1 | DONE | Task 46 (`tokens.test.js`) |
+| M-2 figures (300 ms single book, add 2 s) and C-05 list time | P1 | DONE on a Windows host; OPEN on the reference machine | Task 51; the figures are not from the reference machine |
+| C-13 durability, 50 iterations | P1 (5 kills per operation is P0, built in Task 33) | OPEN | needs a POSIX host (`-Dglober.longRuns=true`); never run |
+| `AddBoundWorstCaseIntegrationTest` (add at 4,999 maximum-size books under 2 s) | P0 | OPEN (SEC-F-201) | failed cold on the Windows host (3.8 to 4.8 s; 442 ms in Task 23b); run on the reference or POSIX host; if over 2 s there, stop and report to the Sponsor (no weaker test) |
+| `./mvnw verify` with a valid registry token | release gate | OPEN | Tasks 48 and 51: HTTP 401 for plugins not in the local cache; last full run 1,328 tests, 0 failures, exit 0 (Task 49+50); the documented JDK floor 21.0.12 and Node pin 24.22.2 not exercised (SEC-F-202) |
+| Constitution Tech Stack row for `@axe-core/playwright` 4.14.0 and `axe-core` 4.14.0 (drift D-1, amendment 1.9, proposal in handoff 225) | doc | OPEN, Sponsor | the pin is in the lockfile and `frontend-testing.md`; also align the setup commands (`npm ci --ignore-scripts`, `engine-strict`) |
+| Stale headers and open lines: `tasks.md` (D-3), `spec.md` status line and open lines (D-4), `plan.md` and `plan-appendix.md` AP-9.1 (D-5) | doc | OPEN, PM and plan owner | not edited here; this task may not change them |
+| The other LOW and INFO rows of `active-conditions.md` | LOW | OPEN | the ledger is the authority; no row was closed by this task |
+
+Never-cut items (the containment rules in the stylesheet, E-22, the 2 s add bound, the 300 ms parser bound, the 2 s response of E-33) stay P0; of these only the add bound is open, and only on the reference host (row above).

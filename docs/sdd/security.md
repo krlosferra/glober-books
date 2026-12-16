@@ -1,7 +1,7 @@
 # Security Requirements, Threat Model and Risk Register
 
 - Owner: Security reviewer (`sdd-security-reviewer`)
-- Version: 0.57 (chunk 24 to 27 review, handoff 174; previous 0.56 Task 49+50 review, handoff 166; findings log and changelog are in security-log.md)
+- Version: 0.62 (Increment 3 closing review, handoff 234; previous 0.61 chunk Task 37 and 38, handoff 194; findings log and changelog are in security-log.md)
 - Last updated: 2026-11-02
 - Status: Phase 1 Security verdict: PASS WITH CONDITIONS (round 3, see `handoffs/006-security-to-sponsor-phase1-review-round3.md`; conditions: SEC-F-038, SEC-F-039, plus the Sponsor platform steps in section 10); round 2 was PASS WITH CONDITIONS (handoff 005); round 1 was FAIL (handoff 003)
 

@@ -51,7 +51,7 @@ e2e/
 frontend/
 ├── index.html, css/styles.css, js/main.js
 ├── js/api/ (http.js, booksApi.js), js/logic/ (pure modules), js/ui/ (DOM only)
-└── css/tokens.test.js, js/sources.test.js, and one *.test.js beside each logic and api module (node:test; 126 tests at Task 52)
+└── css/tokens.test.js, js/sources.test.js, and one *.test.js beside each logic and api module (node:test; 126 tests, re-counted at Task 53)
 ```
 There is no `__screenshots__/` directory and no visual regression test: `@visual`, `@a11y` and `@errors` tags are not used. The tags in use are `@smoke` (6 tests), `@mobile` (run only by the `mobile` project, 360 by 740), `@isolation` (run only on request) and `@slow` (the 5,000-entry measurement, run only on request). `npx playwright test --grep @slow` runs the 5,000-entry test. `.gitignore` excludes `node_modules`, `playwright-report`, `test-results`.
 
@@ -119,7 +119,7 @@ A frontend task is eligible for the Liaison's audit only when:
 
 The Spec coverage row for a story becomes `VERIFIED` only when its E2E tests are green on `main`.
 
-## 8. Story to test table (Task 48, state of `main` after Task 52)
+## 8. Story to test table (Task 48, updated by Task 56 and re-counted by Task 53: 126 unit tests, 210 default E2E tests)
 
 Tiers from `tasks.md` section 7.2. A title is quoted by its leading words (up to the first colon it is exact; `<x>` marks a parameterised title). File short names: `lib-view` = `us-010-library-view.spec.ts`, `lib-states` = `us-010-library-states.spec.ts`, `add` = `us-011-add-book.spec.ts`, `add-fail` = `us-011-add-failures.spec.ts`, `dup` = `us-011-duplicate.spec.ts`, `status` = `us-012-status-rating.spec.ts`, `delete` = `us-012-delete.spec.ts`, `kbd` = `us-012-keyboard.spec.ts`, `errors` = `us-013-errors.spec.ts`, `timeout` = `us-013-timeout-updates.spec.ts`, `a11y` = `us-014-accessibility.spec.ts`, `safe` = `us-014-safe-rendering.spec.ts`, `inputs` = `us-014-page-inputs.spec.ts`, `meas` = `measurements.spec.ts` (all in `e2e/tests/`); `tokens` = `frontend/css/tokens.test.js`, `sources` = `frontend/js/sources.test.js` (node:test). The table lists tests that exist. "GAP" marks a criterion, or part of one, with no test; nothing was changed to hide a gap.
 
