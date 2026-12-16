@@ -59,7 +59,7 @@ Notes for the end-to-end tests:
 - The suite needs the built jar `backend/target/globerbooks.jar`, with JDK 21 first on the `PATH` when you build it. `./mvnw verify` builds it after the backend tests; `./mvnw package -DskipTests` (about one minute) is enough for the end-to-end tests.
 - Playwright starts the application itself on `127.0.0.1:18080` with a temporary database in a fresh directory, so port 18080 must be free (the run stops at once if it is busy); it does not touch `backend/data/` and never uses port 8080.
 - Two Chromium projects: `desktop` (the default) and `mobile` (360 by 740 pixels, only the tests tagged `@mobile`). The smoke run is 6 tests.
-- The full suite is `npx playwright test` (205 tests; it includes the 1,000 and 5,000 entry measurements and takes about 21 minutes on a development workstation, most of it in `us-010-library-states.spec.ts` and `measurements.spec.ts`). The report of a run is `npx playwright show-report`.
+- The full suite is `npx playwright test` (210 tests by default: 199 in `desktop` and 11 in `mobile`; the 1,000-entry measurement is included, while the 5,000-entry measurement (`@slow`) and the hostile-environment check (`@isolation`) run only on request). The last timed full run, 205 tests with the 5,000-entry measurement, took about 21 minutes on a development workstation (Task 48), most of it in `us-010-library-states.spec.ts` and `measurements.spec.ts`; the 210-test default list has not been timed. The report of a run is `npx playwright show-report`.
 - The hostile-environment check is run only on request:
 ```
 npx playwright test --grep @isolation
